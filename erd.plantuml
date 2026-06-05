@@ -1,0 +1,161 @@
+@startuml erd
+
+hide circle
+skinparam linetype ortho
+
+entity users {
+    * id : BIGINT
+    --
+    name : VARCHAR(100)
+    email : VARCHAR(255)
+    password : VARCHAR(255)
+    role : ENUM
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity customers {
+    * id : BIGINT
+    --
+    name : VARCHAR(100)
+    phone : VARCHAR(20)
+    password : VARCHAR(255)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity tables {
+    * id : BIGINT
+    --
+    number : VARCHAR(20)
+    capacity : INTEGER
+    qr_code : VARCHAR(255)
+    status : ENUM
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity categories {
+    * id : BIGINT
+    --
+    name : VARCHAR(100)
+    description : TEXT
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity menus {
+    * id : BIGINT
+    --
+    category_id : BIGINT
+    name : VARCHAR(150)
+    image : VARCHAR(255)
+    description : TEXT
+    price : DECIMAL(15,2)
+    status : ENUM
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity inventories {
+    * id : BIGINT
+    --
+    name : VARCHAR(150)
+    unit : ENUM
+    current_stock : DECIMAL(15,2)
+    minimum_stock : DECIMAL(15,2)
+    cost_per_unit : DECIMAL(15,2)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity recipe_items {
+    * id : BIGINT
+    --
+    menu_id : BIGINT
+    inventory_id : BIGINT
+    quantity : DECIMAL(15,2)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity orders {
+    * id : BIGINT
+    --
+    customer_id : BIGINT
+    table_id : BIGINT
+    order_number : VARCHAR(50)
+    order_type : ENUM
+    subtotal : DECIMAL(15,2)
+    status : ENUM
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity order_items {
+    * id : BIGINT
+    --
+    order_id : BIGINT
+    menu_id : BIGINT
+    quantity : INTEGER
+    price : DECIMAL(15,2)
+    subtotal : DECIMAL(15,2)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity payments {
+    * id : BIGINT
+    --
+    order_id : BIGINT
+    payment_method : ENUM
+    amount : DECIMAL(15,2)
+    paid_at : TIMESTAMP
+    status : ENUM
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity stock_movements {
+    * id : BIGINT
+    --
+    inventory_id : BIGINT
+    user_id : BIGINT
+    type : ENUM
+    quantity : DECIMAL(15,2)
+    notes : TEXT
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity expenses {
+    * id : BIGINT
+    --
+    user_id : BIGINT
+    title : VARCHAR(255)
+    amount : DECIMAL(15,2)
+    description : TEXT
+    expense_date : DATE
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+categories ||--o{ menus
+
+menus ||--o{ recipe_items
+inventories ||--o{ recipe_items
+
+customers ||--o{ orders
+tables ||--o{ orders
+
+orders ||--o{ order_items
+menus ||--o{ order_items
+
+orders ||--|| payments
+
+inventories ||--o{ stock_movements
+users ||--o{ stock_movements
+
+users ||--o{ expenses
+
+@enduml
